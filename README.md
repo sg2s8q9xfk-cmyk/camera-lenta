@@ -21,3 +21,9 @@ Assista vídeos do celular em câmera lenta (de 1x até 0,05x), sem enviar nada 
 
 `exemplo.mp4` é o vídeo que abre de exemplo. Os arquivos `icone-*.png`, `favicon-32.png` e `manifest.webmanifest`
 dão o ícone e o modo tela cheia quando a página é adicionada à Tela de Início.
+
+## Horizonte ao vivo
+
+`horizonte/` é outra página, do livro *Perspectiva do Zero ao Herói*: aponte o celular para a rua e veja o horizonte
+(a altura dos olhos) e os pontos de fuga desenhados por cima da câmera.
+Abra https://sg2s8q9xfk-cmyk.github.io/camera-lenta/horizonte/ no celular.

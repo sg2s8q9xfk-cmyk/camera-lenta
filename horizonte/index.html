@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f160f">
+<title>Horizonte ao vivo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English&display=swap">
+<style>
+/* Horizonte ao vivo: o celular vira a janela de Alberti.
+   A câmera mostra a rua; o giroscópio dá a altura dos olhos (o horizonte);
+   as bordas da imagem votam nos pontos de fuga, que só podem estar sobre o horizonte. */
+:root{--mesa:#4b3829;--mesa2:#1f160f;--papel:#f3ead6;--tinta:#2a2017;--rubro:#a8321e;--claro:#f1e7d3;--claro2:#cdbd9f;--serif:"EB Garamond",Garamond,Georgia,serif;--fell:"IM Fell English","EB Garamond",Georgia,serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:var(--mesa2);color:var(--claro);font:17px/1.5 var(--serif);overflow:hidden;-webkit-text-size-adjust:100%;touch-action:manipulation}
+button{font:inherit}
+#capa{position:fixed;inset:0;display:grid;place-items:center;padding:max(20px,env(safe-area-inset-top)) 18px max(20px,env(safe-area-inset-bottom));background:radial-gradient(ellipse 100% 70% at 50% 10%,var(--mesa),var(--mesa2));overflow:auto}
+.folha{max-width:440px;width:100%;background:var(--papel);color:var(--tinta);border-radius:4px;padding:26px 24px 22px;box-shadow:1px 1px 0 #e4d9c0,2px 2px 0 #cbbd9f,3px 3px 0 #e4d9c0,0 24px 50px rgba(0,0,0,.5)}
+.folha h1{font:400 40px/1.05 var(--fell);margin-bottom:12px}
+.folha p{margin-bottom:12px}
+.folha .miudo{font-size:15px;color:#6e5c48;font-style:italic}
+.folha svg{display:block;width:100%;height:auto;margin:6px 0 14px}
+.bt{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:8px 22px;border-radius:6px;border:1.5px solid var(--tinta);background:var(--tinta);color:var(--papel);font-variant:small-caps;letter-spacing:.04em;font-size:18px;cursor:pointer}
+.bt:disabled{opacity:.5}
+#erro{color:var(--rubro);font-style:italic;margin-top:10px}
+#vivo{position:fixed;inset:0;display:none;background:#000}
+video,#tela{position:absolute;inset:0;width:100%;height:100%}
+video{object-fit:cover}
+#topo{position:absolute;left:0;right:0;top:0;padding:max(10px,env(safe-area-inset-top)) 16px 10px;background:linear-gradient(rgba(10,6,3,.6),rgba(10,6,3,0));font:400 20px/1.2 var(--fell);color:var(--claro);pointer-events:none}
+#base{position:absolute;left:0;right:0;bottom:0;padding:10px 12px max(12px,env(safe-area-inset-bottom));background:linear-gradient(rgba(10,6,3,0),rgba(10,6,3,.82) 28%)}
+#leitura{text-align:center;font-size:16px;line-height:1.3;min-height:2.6em;margin:0 6px 8px;color:var(--claro);text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#botoes{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#botoes button{min-height:44px;padding:6px 14px;border-radius:6px;border:1.5px solid rgba(241,231,211,.8);background:rgba(20,12,6,.45);color:var(--claro);font-variant:small-caps;letter-spacing:.03em;font-size:16px}
+#botoes button[aria-pressed=true]{background:var(--claro);color:var(--tinta)}
+#ajuste{position:absolute;left:12px;right:12px;bottom:calc(118px + env(safe-area-inset-bottom));display:none;background:var(--papel);color:var(--tinta);border-radius:6px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#ajuste label{display:flex;flex-direction:column;gap:6px;font-size:16px}
+#ajuste input{width:100%;accent-color:var(--rubro)}
+#ajuste p{font-size:14px;color:#6e5c48;font-style:italic;margin-top:8px}
+#deitado{position:fixed;inset:0;display:none;place-items:center;text-align:center;padding:30px;background:var(--mesa2);font:400 26px/1.2 var(--fell);z-index:5}
+@media (orientation:landscape) and (max-height:500px){body.ligado #deitado{display:grid}}
+</style>
+</head>
+<body>
+<div id="capa">
+  <div class="folha">
+    <h1>Horizonte ao vivo</h1>
+    <svg viewBox="0 0 300 150" aria-hidden="true">
+      <rect x="1" y="1" width="298" height="148" fill="none" stroke="#2a2017" stroke-width="1.5"/>
+      <path d="M0 62 H300" stroke="#a8321e" stroke-width="2"/>
+      <g fill="none" stroke="#2a2017" stroke-width="1.4"><path d="M18 8 V140 M18 8 L232 52 M18 140 L232 74 M70 19 V129 M120 29 V119 M165 38 V100"/></g>
+      <g stroke="#8c6c4a" stroke-width=".8" stroke-dasharray="3 3"><path d="M232 52 L262 62 M232 74 L262 62 M18 8 L262 62 M18 140 L262 62"/></g>
+      <path d="M262 56 268 62 262 68 256 62z" fill="#a8321e"/>
+      <text x="266" y="50" font-family="EB Garamond,serif" font-style="italic" font-size="13" fill="#a8321e">PF</text>
+      <text x="8" y="56" font-family="EB Garamond,serif" font-style="italic" font-size="13" fill="#a8321e">horizonte</text>
+    </svg>
+    <p>Aponte o celular para uma rua, um corredor ou um prédio. O livro desenha por cima da imagem o <b>horizonte</b>, que fica sempre na altura dos seus olhos, e os <b>pontos de fuga</b>, para onde correm as linhas das paredes, janelas e calçadas.</p>
+    <p>Segure o celular em pé, na altura dos olhos. Incline para cima e para baixo e veja o horizonte descer e subir.</p>
+    <button class="bt" id="abrir">Abrir a câmera</button>
+    <p id="erro" role="alert"></p>
+    <p class="miudo">Pede acesso à câmera e ao movimento do aparelho. A imagem não sai do seu celular.</p>
+  </div>
+</div>
+
+<div id="vivo">
+  <video id="video" playsinline muted autoplay></video>
+  <canvas id="tela"></canvas>
+  <div id="topo">Horizonte ao vivo</div>
+  <div id="ajuste" role="dialog" aria-label="Ajustar">
+    <label>Campo de visão da câmera: <span id="fov-n">67°</span><input type="range" id="fov" min="45" max="90" step="1" value="67"></label>
+    <p>Se o horizonte não passar pelo ponto onde as linhas da rua se encontram quando você inclina o celular, ajuste aqui. A câmera principal da maioria dos celulares fica entre 63° e 70°.</p>
+  </div>
+  <div id="base">
+    <p id="leitura" aria-live="polite">Procurando o horizonte…</p>
+    <div id="botoes">
+      <button id="b-pf" aria-pressed="true">Pontos de fuga</button>
+      <button id="b-parar" aria-pressed="false">Congelar</button>
+      <button id="b-ajuste" aria-pressed="false">Ajustar</button>
+    </div>
+  </div>
+</div>
+<div id="deitado">Segure o celular em pé:<br>o horizonte é desenhado na vertical da tela.</div>
+
+<script>
+{
+'use strict';
+const $ = s => document.querySelector(s);
+const video = $('#video'), tela = $('#tela'), ctx = tela.getContext('2d');
+const amostra = document.createElement('canvas'), actx = amostra.getContext('2d', { willReadFrequently: true });
+const graus = Math.PI / 180;
+const st = { fov: 67, pf: true, parado: false, up: null, beta: null, gamma: null, hist: new Float32Array(181), pfs: [], ultimo: 0, temGiro: false };
+
+/* ---------- a direção "para cima" no aparelho, vinda do giroscópio (suavizada) ---------- */
+function aoGirar(ev) {
+  if (ev.beta == null || ev.gamma == null) return;
+  st.temGiro = true;
+  const b = ev.beta * graus, g = ev.gamma * graus;
+  const u = [-Math.sin(g) * Math.cos(b), Math.sin(b), Math.cos(g) * Math.cos(b)];   /* "cima" no referencial do aparelho */
+  if (!st.up) st.up = u;
+  else { const k = 0.25; st.up = st.up.map((v, i) => v + (u[i] - v) * k); }
+  const l = Math.hypot(...st.up); st.up = st.up.map(v => v / l);
+}
+window.__simular = (beta, gamma) => aoGirar({ beta, gamma });
+
+/* ---------- geometria da câmera na tela ---------- */
+function camera() {
+  const W = tela.clientWidth, H = tela.clientHeight, vw = video.videoWidth || W, vh = video.videoHeight || H;
+  const s = Math.max(W / vw, H / vh), f = s * (Math.max(vw, vh) / 2) / Math.tan(st.fov * graus / 2);
+  const u = st.up || [0, 1, 0], n = [u[0], -u[1], -u[2]];   /* "cima" no referencial da câmera: x direita, y baixo, z para a frente */
+  /* base horizontal: a frente da câmera deitada no chão (h1) e a direita (h2) */
+  let h1 = [-n[0] * n[2], -n[1] * n[2], 1 - n[2] * n[2]]; const l1 = Math.hypot(...h1) || 1; h1 = h1.map(v => v / l1);
+  const h2 = [n[1] * h1[2] - n[2] * h1[1], n[2] * h1[0] - n[0] * h1[2], n[0] * h1[1] - n[1] * h1[0]];
+  return { W, H, vw, vh, s, f, cx: W / 2, cy: H / 2, n, h1, h2 };
+}
+/* ponto da tela de uma direção do espaço (no referencial da câmera) */
+const naTela = (c, d) => (d[2] > 1e-6 ? [c.cx + c.f * d[0] / d[2], c.cy + c.f * d[1] / d[2]] : null);
+const dirAzimute = (c, th) => [Math.cos(th) * c.h1[0] + Math.sin(th) * c.h2[0], Math.cos(th) * c.h1[1] + Math.sin(th) * c.h2[1], Math.cos(th) * c.h1[2] + Math.sin(th) * c.h2[2]];
+
+/* ---------- os pontos de fuga: cada borda da imagem, prolongada, vota num ponto do horizonte ---------- */
+function procuraPFs(c) {
+  const k = 0.5, pw = Math.round(c.W * k), ph = Math.round(c.H * k);
+  if (pw < 20 || ph < 20 || !video.videoWidth) return;
+  if (amostra.width !== pw || amostra.height !== ph) { amostra.width = pw; amostra.height = ph; }
+  /* o pedaço do vídeo que aparece na tela (object-fit: cover) */
+  const sw = c.W / c.s, sh = c.H / c.s, sx = (c.vw - sw) / 2, sy = (c.vh - sh) / 2;
+  actx.drawImage(video, sx, sy, sw, sh, 0, 0, pw, ph);
+  const px = actx.getImageData(0, 0, pw, ph).data, cinza = new Float32Array(pw * ph);
+  for (let i = 0, j = 0; i < cinza.length; i++, j += 4) cinza[i] = 0.3 * px[j] + 0.59 * px[j + 1] + 0.11 * px[j + 2];
+  const voto = new Float32Array(181), n = c.n;
+  /* o horizonte na tela: n·((x-cx)/f, (y-cy)/f, 1) = 0; e a direção dele */
+  const hd = [n[1], -n[0]], hl = Math.hypot(hd[0], hd[1]) || 1; hd[0] /= hl; hd[1] /= hl;
+  const pv = Math.abs(n[2]) > 1e-3 ? [c.cx + c.f * n[0] / n[2], c.cy + c.f * n[1] / n[2]] : null;   /* PF das verticais */
+  /* bordas fortes: só as 12% mais fortes votam */
+  const mags = [], dados = [];
+  for (let y = 1; y < ph - 1; y += 1) for (let x = 1; x < pw - 1; x += 1) {
+    const i = y * pw + x;
+    const gx = cinza[i + 1] - cinza[i - 1] + 0.5 * (cinza[i - pw + 1] - cinza[i - pw - 1] + cinza[i + pw + 1] - cinza[i + pw - 1]);
+    const gy = cinza[i + pw] - cinza[i - pw] + 0.5 * (cinza[i + pw - 1] - cinza[i - pw - 1] + cinza[i + pw + 1] - cinza[i - pw + 1]);
+    const m = Math.abs(gx) + Math.abs(gy);
+    if (m > 24) { dados.push(x, y, gx, gy, m); mags.push(m); }
+  }
+  if (!mags.length) return;
+  mags.sort((a, b) => b - a);
+  const corte = mags[Math.min(mags.length - 1, Math.floor(pw * ph * 0.12))] || 0;
+  for (let q = 0; q < dados.length; q += 5) {
+    const m = dados[q + 4]; if (m < corte) continue;
+    const X = dados[q] / k, Y = dados[q + 1] / k, gx = dados[q + 2], gy = dados[q + 3], gl = Math.hypot(gx, gy);
+    const e = [-gy / gl, gx / gl];                       /* direção da borda */
+    if (Math.abs(e[0] * hd[1] - e[1] * hd[0]) < 0.06) continue;   /* paralela ao horizonte: não aponta para lugar nenhum */
+    let dv = pv ? [pv[0] - X, pv[1] - Y] : [n[0], n[1]]; const dl = Math.hypot(dv[0], dv[1]) || 1; dv = [dv[0] / dl, dv[1] / dl];
+    if (Math.abs(e[0] * dv[1] - e[1] * dv[0]) < 0.14) continue;  /* vertical: vai para o PF das verticais */
+    /* onde a borda prolongada cruza o horizonte */
+    const a = n[0] * e[0] + n[1] * e[1]; if (Math.abs(a) < 1e-6) continue;
+    const t = -(n[0] * (X - c.cx) + n[1] * (Y - c.cy) + n[2] * c.f) / a;
+    const r = [(X + t * e[0] - c.cx) / c.f, (Y + t * e[1] - c.cy) / c.f, 1];
+    const th = Math.atan2(r[0] * c.h2[0] + r[1] * c.h2[1] + r[2] * c.h2[2], r[0] * c.h1[0] + r[1] * c.h1[1] + r[2] * c.h1[2]);
+    const b = Math.round(th / graus) + 90; if (b < 1 || b > 179) continue;
+    voto[b] += m;
+  }
+  /* suaviza, guarda memória de alguns quadros e acha até dois picos */
+  const h = st.hist;
+  for (let b = 2; b < 179; b++) { const v = (voto[b - 2] + 4 * voto[b - 1] + 6 * voto[b] + 4 * voto[b + 1] + voto[b + 2]) / 16; h[b] = h[b] * 0.7 + v * 0.3; }
+  let soma = 0; for (let b = 2; b < 179; b++) soma += h[b];
+  const media = soma / 177, picos = [];
+  for (let tent = 0; tent < 2; tent++) {
+    let mb = -1, mv = 0;
+    for (let b = 3; b < 178; b++) { if (picos.some(p => Math.abs(p.b - b) < 22)) continue; if (h[b] > mv && h[b] >= h[b - 1] && h[b] >= h[b + 1]) { mv = h[b]; mb = b; } }
+    if (mb < 0 || mv < media * 3.2 || (picos.length && mv < picos[0].v * 0.35)) break;
+    /* ajuste fino entre bins vizinhos */
+    const y0 = h[mb - 1], y1 = h[mb], y2 = h[mb + 1], dd = (y0 - y2) / (2 * (y0 - 2 * y1 + y2) || 1);
+    picos.push({ b: mb, v: mv, th: (mb - 90 + Math.max(-0.5, Math.min(0.5, dd))) * graus });
+  }
+  st.pfs = picos;
+}
+
+/* ---------- desenho por cima da imagem ---------- */
+function linha(a, b, cor, lw, halo) { if (halo) { ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = lw + 3; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); } ctx.strokeStyle = cor; ctx.lineWidth = lw; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); }
+function rotulo(t, x, y, cor, al = 'left', tam = 17) { ctx.font = 'italic ' + tam + 'px "EB Garamond", Georgia, serif'; ctx.textAlign = al; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.strokeText(t, x, y); ctx.fillStyle = cor; ctx.fillText(t, x, y); }
+function losango(p, r, cor) { ctx.beginPath(); ctx.moveTo(p[0], p[1] - r); ctx.lineTo(p[0] + r, p[1]); ctx.lineTo(p[0], p[1] + r); ctx.lineTo(p[0] - r, p[1]); ctx.closePath(); ctx.fillStyle = cor; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke(); }
+/* corta uma reta (ponto + direção) pelo retângulo da tela */
+function naBorda(p, d, W, H) {
+  const ts = [];
+  if (Math.abs(d[0]) > 1e-9) { [0, W].forEach(x => { const t = (x - p[0]) / d[0], y = p[1] + t * d[1]; if (y >= -1 && y <= H + 1) ts.push(t); }); }
+  if (Math.abs(d[1]) > 1e-9) { [0, H].forEach(y => { const t = (y - p[1]) / d[1], x = p[0] + t * d[0]; if (x >= -1 && x <= W + 1) ts.push(t); }); }
+  if (ts.length < 2) return null;
+  const a = Math.min(...ts), b = Math.max(...ts); return [[p[0] + a * d[0], p[1] + a * d[1]], [p[0] + b * d[0], p[1] + b * d[1]]];
+}
+const VERMELHO = '#ff4a2e', CREME = 'rgba(255,244,222,.75)', SEPIA = 'rgba(255,214,160,.8)';
+function desenha() {
+  const dpr = Math.min(devicePixelRatio || 1, 2), W = tela.clientWidth, H = tela.clientHeight;
+  if (tela.width !== Math.round(W * dpr) || tela.height !== Math.round(H * dpr)) { tela.width = Math.round(W * dpr); tela.height = Math.round(H * dpr); }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.lineCap = 'round';
+  if (!st.up) { $('#leitura').textContent = st.semMovimento ? 'Sem acesso ao movimento do aparelho, o horizonte não aparece. Recarregue a página e permita.' : 'Este aparelho não informa a inclinação. Abra no celular.'; return; }
+  const c = camera(), n = c.n;
+  /* o horizonte */
+  const hd = [n[1], -n[0]], p0 = Math.abs(n[1]) > Math.abs(n[0]) ? [c.cx, c.cy - n[2] * c.f / n[1]] : [c.cx - n[2] * c.f / n[0], c.cy];
+  const hz = naBorda(p0, hd, W, H);
+  /* pontos de fuga sobre o horizonte, com o leque de linhas que vão para eles */
+  if (st.pf) st.pfs.forEach(pk => {
+    const P = naTela(c, dirAzimute(c, pk.th)); if (!P) return;
+    ctx.setLineDash([]);
+    for (let i = -5; i <= 5; i++) {
+      if (!i) continue;
+      /* alvos ao longo de uma vertical do lado oposto ao PF, acima e abaixo do horizonte */
+      const xa = P[0] > c.cx ? -40 : W + 40, ya = P[1] + i * H / 7;
+      ctx.globalAlpha = 0.7; linha(P, [xa, ya], CREME, 1.1, false);
+    }
+    ctx.globalAlpha = 1;
+    const dentro = P[0] > 8 && P[0] < W - 8 && P[1] > 8 && P[1] < H - 8;
+    if (dentro) { losango(P, 9, VERMELHO); rotulo('PF', Math.max(18, Math.min(W - 18, P[0])), P[1] - 20, '#fff', 'center', 19); }
+    else {
+      /* fora da tela: uma seta na borda, sobre o horizonte */
+      const lado = P[0] < 0 ? -1 : 1, x = lado < 0 ? 14 : W - 14, y = Math.max(40, Math.min(H - 140, hz ? hz[lado < 0 ? 0 : 1][1] : c.cy));
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - lado * 18, y - 11); ctx.lineTo(x - lado * 18, y + 11); ctx.closePath(); ctx.fillStyle = VERMELHO; ctx.fill(); ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5; ctx.stroke();
+      rotulo('PF fora da tela', x - lado * 24, y + 24, '#fff', lado < 0 ? 'left' : 'right', 16);
+    }
+  });
+  if (hz) { linha(hz[0], hz[1], VERMELHO, 3, true); const L = hz[0][0] < hz[1][0] ? hz[0] : hz[1]; rotulo('horizonte · altura dos seus olhos', Math.max(12, L[0] + 12), L[1] - 16, '#fff', 'left', 18); }
+  /* com o celular inclinado, as verticais também fogem: o terceiro ponto de fuga */
+  const elev = Math.asin(Math.max(-1, Math.min(1, n[2])));   /* quanto a câmera olha para cima (+) ou para baixo (-) */
+  if (st.pf && Math.abs(elev) > 10 * graus && Math.abs(n[2]) > 1e-3) {
+    const V = [c.cx + c.f * n[0] / n[2], c.cy + c.f * n[1] / n[2]];
+    const dentro = V[0] > 8 && V[0] < W - 8 && V[1] > 8 && V[1] < H - 8;
+    for (let i = -4; i <= 4; i++) { const xa = c.cx + i * W / 5, ya = elev > 0 ? H + 60 : -60; linha(V, [xa, ya], SEPIA, 1, false); }
+    if (dentro) { losango(V, 8, '#ffb03a'); rotulo('PF das verticais', V[0], V[1] + (elev > 0 ? -22 : 22), '#fff', 'center', 17); }
+    else rotulo(elev > 0 ? 'as verticais fogem para cima' : 'as verticais fogem para baixo', W / 2, elev > 0 ? 64 + (parseFloat(getComputedStyle(document.body).getPropertyValue('--sat')) || 0) : H - 150, '#ffd9a0', 'center', 17);
+  }
+  /* leitura */
+  const e = elev / graus, nH = st.pfs.length, v = Math.abs(e) > 10;
+  const ang = Math.abs(e) < 2 ? 'Celular nivelado: o horizonte passa pelo meio da tela.' : 'Celular inclinado ' + Math.round(Math.abs(e)) + '° para ' + (e > 0 ? 'cima: o horizonte desceu.' : 'baixo: o horizonte subiu.');
+  const pfs = !st.pf ? '' : nH === 0 ? ' Mire nas linhas de prédios, janelas ou calçadas.' : ' ' + (nH > 1 ? nH + ' pontos de fuga no horizonte' : '1 ponto de fuga no horizonte') + (v ? ', e as verticais fogem para um terceiro.' : '.');
+  $('#leitura').textContent = ang + pfs;
+}
+
+function laco(agora) {
+  if (!st.parado) {
+    if (st.pf && agora - st.ultimo > 90 && st.up) { st.ultimo = agora; try { procuraPFs(camera()); } catch (err) { /* quadro ainda não pronto */ } }
+    desenha();
+  }
+  requestAnimationFrame(laco);
+}
+
+$('#abrir').addEventListener('click', async () => {
+  const erro = $('#erro'), bt = $('#abrir'); erro.textContent = ''; bt.disabled = true;
+  try {
+    /* no iPhone, o movimento precisa de permissão pedida dentro do toque */
+    if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      let r = 'denied'; try { r = await DeviceOrientationEvent.requestPermission(); } catch (e) { r = 'denied'; }
+      st.semMovimento = r !== 'granted';
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('camera');
+    const fluxo = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 }, aspectRatio: { ideal: 4 / 3 } }, audio: false });
+    video.srcObject = fluxo; await video.play();
+    addEventListener('deviceorientation', aoGirar);
+    $('#capa').style.display = 'none'; $('#vivo').style.display = 'block'; document.body.classList.add('ligado');
+    requestAnimationFrame(laco);
+  } catch (err) {
+    bt.disabled = false;
+    erro.textContent = err.name === 'NotAllowedError' ? 'A câmera foi recusada. Permita o acesso nas configurações do navegador e toque de novo.'
+        : 'Não deu para abrir a câmera neste navegador. Use o Safari no iPhone ou o Chrome no Android.';
+  }
+});
+$('#b-pf').addEventListener('click', ev => { st.pf = !st.pf; ev.currentTarget.setAttribute('aria-pressed', st.pf); st.hist.fill(0); st.pfs = []; });
+$('#b-parar').addEventListener('click', ev => { st.parado = !st.parado; ev.currentTarget.setAttribute('aria-pressed', st.parado); ev.currentTarget.textContent = st.parado ? 'Continuar' : 'Congelar'; if (st.parado) video.pause(); else video.play(); });
+$('#b-ajuste').addEventListener('click', ev => { const ab = $('#ajuste').style.display !== 'block'; $('#ajuste').style.display = ab ? 'block' : 'none'; ev.currentTarget.setAttribute('aria-pressed', ab); });
+$('#fov').addEventListener('input', ev => { st.fov = +ev.target.value; $('#fov-n').textContent = st.fov + '°'; st.hist.fill(0); try { localStorage.setItem('ra-fov', st.fov); } catch (err) { /* sem armazenamento */ } });
+try { const f = +localStorage.getItem('ra-fov'); if (f >= 45 && f <= 90) { st.fov = f; $('#fov').value = f; $('#fov-n').textContent = f + '°'; } } catch (err) { /* sem armazenamento */ }
+}
+</script>
+</body>
+</html>
