@@ -200,15 +200,16 @@ function desenha() {
   if (st.pf) st.pfs.forEach(pk => {
     const P = naTela(c, dirAzimute(c, pk.th)); if (!P) return;
     ctx.setLineDash([]);
-    for (let i = -5; i <= 5; i++) {
-      if (!i) continue;
-      /* alvos ao longo de uma vertical do lado oposto ao PF, acima e abaixo do horizonte */
-      const xa = P[0] > c.cx ? -40 : W + 40, ya = P[1] + i * H / 7;
-      ctx.globalAlpha = 0.7; linha(P, [xa, ya], CREME, 1.1, false);
+    /* o leque: linhas saindo do PF para todos os lados (chão, teto e paredes correm para ele), menos rente ao horizonte */
+    const ah = Math.atan2(hd[1], hd[0]);
+    for (let i = 0; i < 24; i++) {
+      const a = ah + (i + 0.5) * Math.PI / 12, rel = Math.abs(Math.sin(a - ah));
+      if (rel < 0.16) continue;
+      ctx.globalAlpha = 0.62; linha(P, [P[0] + Math.cos(a) * 3000, P[1] + Math.sin(a) * 3000], CREME, 1.1, false);
     }
     ctx.globalAlpha = 1;
     const dentro = P[0] > 8 && P[0] < W - 8 && P[1] > 8 && P[1] < H - 8;
-    if (dentro) { losango(P, 9, VERMELHO); rotulo('PF', Math.max(18, Math.min(W - 18, P[0])), P[1] - 20, '#fff', 'center', 19); }
+    if (dentro) { losango(P, 9, VERMELHO); rotulo('PF', Math.max(18, Math.min(W - 18, P[0])), P[1] + 24, '#fff', 'center', 19); }
     else {
       /* fora da tela: uma seta na borda, sobre o horizonte */
       const lado = P[0] < 0 ? -1 : 1, x = lado < 0 ? 14 : W - 14, y = Math.max(40, Math.min(H - 140, hz ? hz[lado < 0 ? 0 : 1][1] : c.cy));
@@ -216,7 +217,17 @@ function desenha() {
       rotulo('PF fora da tela', x - lado * 24, y + 24, '#fff', lado < 0 ? 'left' : 'right', 16);
     }
   });
-  if (hz) { linha(hz[0], hz[1], VERMELHO, 3, true); const L = hz[0][0] < hz[1][0] ? hz[0] : hz[1]; rotulo('horizonte · altura dos seus olhos', Math.max(12, L[0] + 12), L[1] - 16, '#fff', 'left', 18); }
+  if (hz) {
+    linha(hz[0], hz[1], VERMELHO, 3, true);
+    /* o nome do horizonte vai na ponta mais longe dos pontos de fuga, para não cobrir o PF */
+    const L = hz[0][0] < hz[1][0] ? hz[0] : hz[1], R = hz[0][0] < hz[1][0] ? hz[1] : hz[0];
+    const xs = st.pf ? st.pfs.map(pk => { const P = naTela(c, dirAzimute(c, pk.th)); return P ? P[0] : null; }).filter(x => x != null) : [];
+    const media = xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : W;
+    ctx.save(); ctx.font = 'italic 18px "EB Garamond", Georgia, serif'; const tw = ctx.measureText('horizonte · altura dos seus olhos').width; ctx.restore();
+    if (media > W / 2) rotulo('horizonte · altura dos seus olhos', Math.max(12, L[0] + 12), L[1] - 16, '#fff', 'left', 18);
+    else rotulo('horizonte · altura dos seus olhos', Math.min(W - 12, R[0] - 12), R[1] - 16, '#fff', 'right', 18);
+    void tw;
+  }
   /* com o celular inclinado, as verticais também fogem: o terceiro ponto de fuga */
   const elev = Math.asin(Math.max(-1, Math.min(1, n[2])));   /* quanto a câmera olha para cima (+) ou para baixo (-) */
   if (st.pf && Math.abs(elev) > 10 * graus && Math.abs(n[2]) > 1e-3) {
